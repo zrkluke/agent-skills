@@ -4,17 +4,39 @@
 
 由 [Luke（zrkluke）](https://github.com/zrkluke) 維護 · [部落格](https://lukedevnotes.com/) · [原始專案與最新版本](https://github.com/zrkluke/agent-skills)。
 
+## 怎麼選？
+
+| 你現在想做什麼？ | 從這裡開始 |
+| --- | --- |
+| 先釐清現況與設計，或依已完成的規格開始開發 | [研究與實作](#研究與實作) |
+| 找出變更中的設計問題、複雜度與相容性風險 | [程式碼審查](#程式碼審查) |
+| 整理 Git 變更、建立 commit，或撰寫 PR 說明 | [提交與 PR](#提交與-pr) |
+| 用台灣繁體中文寫文章、潤飾信件或翻譯介面文案 | [寫作與翻譯](#寫作與翻譯) |
+| 讀取 Office 文件和 PDF，或檢查文件環境 | [文件處理](#文件處理) |
+
 ## Skills
 
-| 名稱 | 技術 ID | 說明 |
-| --- | --- | --- |
-| [提交審閱](skills/luke-commit-review/) | `luke-commit-review` | 檢查 Git 變更、規劃提交拆分，並在確認後安全建立 commit。 |
-| [火烤程式碼審查](skills/luke-code-review-roasted/) | `luke-code-review-roasted` | 針對變更進行直接、嚴格且建設性的程式碼審查。 |
-| [OpenSpec TDD](skills/luke-openspec-use-tdd/) | `luke-openspec-use-tdd` | 以獨立規劃 commit 與可觀察的 Red-Green-Refactor 證據實作 OpenSpec change。 |
-| [PR 說明撰寫](skills/luke-write-pr/) | `luke-write-pr` | 依 PR 淨變更撰寫清楚、易於審閱的 PR 草稿。 |
-| [從研究到實作](skills/luke-research-to-code/) | `luke-research-to-code` | 依 CRISPY 八階段流程，先研究現況、對齊設計與大綱，再分段實作。 |
-| [繁體中文寫作與潤稿](skills/luke-zh-tw-writing/) | `luke-zh-tw-writing` | 用台灣繁體中文寫文章、潤飾信件或翻譯介面文案，保留作者的口吻與原意。[改寫範例](skills/luke-zh-tw-writing/SKILL.md#不同場合的寫法) |
-| [文件讀取與編輯](skills/luke-document-reader/) | `luke-document-reader` | 讀取與分析 Excel、Word、PowerPoint 和 PDF，建立或編輯 Office 文件，也能檢查與修復文件環境。[OpenCode 安裝說明](runtime/README.md) |
+### 研究與實作
+
+- **[從研究到實作](skills/luke-research-to-code/)**（`luke-research-to-code`）：需要先理解現況、確認設計，再分段開發時使用；依 CRISPY 八階段流程，也可只做研究規劃或接續既有計畫。
+- **[OpenSpec TDD](skills/luke-openspec-use-tdd/)**（`luke-openspec-use-tdd`）：已有 OpenSpec proposal、準備實作 change 時使用；將規劃獨立提交，並以先寫失敗測試、完成實作、再重構的循環驗證行為。
+
+### 程式碼審查
+
+- **[火烤程式碼審查](skills/luke-code-review-roasted/)**（`luke-code-review-roasted`）：想嚴格檢視 diff 或 PR 的設計品質時使用；聚焦資料結構、複雜度、相容性、安全風險與可維護性，只提供審查意見。
+
+### 提交與 PR
+
+- **[提交審閱](skills/luke-commit-review/)**（`luke-commit-review`）：準備整理 Git 變更、決定如何拆 commit 或撰寫提交訊息時使用；取得提交授權後，可暫存相關檔案並建立 commit。
+- **[PR 說明撰寫](skills/luke-write-pr/)**（`luke-write-pr`）：準備送審、需要整理整個分支相對目標分支的變更時使用；產出 PR 標題與說明草稿。
+
+### 寫作與翻譯
+
+- **[繁體中文寫作與潤稿](skills/luke-zh-tw-writing/)**（`luke-zh-tw-writing`）會依讀者和場合調整用詞，保留作者的口吻與原意。例如，客服信裡的「已受理退款申請」不能簡化成「已退款」。
+
+### 文件處理
+
+- **[文件讀取與編輯](skills/luke-document-reader/)**（`luke-document-reader`）讀取與分析 Excel、Word、PowerPoint 和 PDF，建立或編輯 Office 文件，也能檢查與修復文件環境。[OpenCode 安裝說明](runtime/README.md)
 
 ## 安裝
 
