@@ -33,3 +33,16 @@ python scripts/validate_skills.py
 ```
 
 此檢查會驗證本 repo 的可攜性約定與基本 skill 結構。GitHub Actions 會在 push 與 pull request 時自動執行相同檢查。
+
+## 維護 OpenCode 文件工具
+
+[安裝說明](../runtime/README.md)適用於整份 repo 和可攜 ZIP。安裝程式只複製 `runtime/install.py` 列出的檔案。若修改文件 skill 的附屬檔案，記得確認清單。其他 skills 不需要安裝這套環境。
+
+在有 uv 的開發環境，從 repo 根目錄執行文件和安裝測試，再打包。測試只會使用暫存目錄。
+
+```sh
+uv --no-config run --python 3.12 --locked --script skills/luke-document-reader/scripts/documents.py python runtime/test_runtime.py
+python runtime/package.py
+```
+
+輸出檔在 `runtime/dist/luke-opencode-runtime.zip`。若修改文件腳本開頭的套件需求，先用 `uv --no-config lock --python 3.12 --script skills/luke-document-reader/scripts/documents.py` 更新相鄰的鎖定檔。更新內附的 uv 下載清單時，請從 [PyPI](https://pypi.org/project/uv/#files) 核對各平台的檔名與 SHA-256。
