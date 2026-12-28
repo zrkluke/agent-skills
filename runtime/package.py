@@ -3,13 +3,12 @@
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from install import SKILLS
+from install import FILES, NAME
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
-    output = ROOT / "runtime/dist/luke-opencode-runtime.zip"
+def build(output: Path):
     output.parent.mkdir(exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         archive.write(ROOT / "runtime/README.md", "README.md")
@@ -22,12 +21,12 @@ def main():
             "runtime/uv-wheels.txt",
         ):
             archive.write(ROOT / name, name)
-        for skill, names in SKILLS.items():
-            for name in names:
-                path = Path("skills") / skill / name
-                archive.write(ROOT / path, path)
-    print(output)
+        for name in FILES:
+            path = Path("skills") / NAME / name
+            archive.write(ROOT / path, path)
 
 
 if __name__ == "__main__":
-    main()
+    output = ROOT / "runtime/dist/luke-opencode-runtime.zip"
+    build(output)
+    print(output)

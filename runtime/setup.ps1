@@ -7,6 +7,7 @@ if (!$ConfigDir) {
     $ConfigDir = Join-Path $base 'opencode'
 }
 $ConfigDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ConfigDir)
+Write-Host "Setting up luke-document-reader in $ConfigDir"
 $bin = Join-Path $ConfigDir 'luke-runtime\bin'
 $uv = Join-Path $bin 'uv.exe'
 if (!(Test-Path -LiteralPath $uv -PathType Leaf)) {

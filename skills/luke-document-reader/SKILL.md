@@ -1,11 +1,13 @@
 ---
 name: luke-document-reader
-description: 需要在本機讀取、整理或分析 Excel、Word、PowerPoint、PDF，擷取 PDF 頁面，或建立及修改 XLSX、DOCX、PPTX 檔案時使用。適合專案沒有文件工具的情況。已有能直接處理目標檔案的專用工具時，優先沿用。
+description: 在本機讀取、整理或分析 Excel、Word、PowerPoint 和 PDF，擷取 PDF 頁面，或建立及修改 XLSX、DOCX、PPTX。需要檢查或修復文件執行環境、排查 uv 或文件套件載入失敗時也適用。
 ---
 
 # 讀取與編輯本機文件
 
-先確認檔案路徑和使用者要找的內容。能直接用現有工具完成就沿用。需要 Python 時，用這個 skill 隨附的啟動腳本，避免把套件裝進使用者的專案。
+若使用者只想檢查或修復文件環境，直接看[環境檢查與故障排除](references/troubleshooting.md)，不需要提供文件。
+
+處理文件時，先確認檔案路徑和使用者要找的內容。能直接用現有工具完成就沿用。需要 Python 時，用這個 skill 隨附的啟動腳本，避免把套件裝進使用者的專案。
 
 ## 執行方式
 
@@ -19,7 +21,7 @@ description: 需要在本機讀取、整理或分析 Excel、Word、PowerPoint�
 sh "<skill>/scripts/run.sh" read "資料/營收.xlsx" --sheet "本季" --count 5
 ```
 
-初次執行可能要連網下載 Python 和鎖定的套件。依環境權限執行。若缺少 uv、啟動失敗或缺少套件，先用相同入口執行 `doctor`，必要時依 `luke-runtime-doctor` 的指引處理。
+初次執行可能要連網下載 Python 和鎖定的套件。平常直接執行文件指令。若啟動失敗或缺少套件，再依[故障排除指引](references/troubleshooting.md)執行 `doctor`。只有使用者要求修復且已確認套件損毀時才執行 `repair`。
 
 ## 讀取內容
 

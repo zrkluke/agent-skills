@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.13"
 # dependencies = []
 # ///
-"""Install two user-scoped skills without editing OpenCode configuration."""
+"""Install the document reader and migrate the former standalone doctor."""
 
 import json
 import shutil
@@ -13,19 +13,18 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SOURCE = Path(__file__).resolve().parents[1] / "skills"
-COMMON = ("SKILL.md", "agents/openai.yaml")
-SKILLS = {
-    "luke-document-reader": COMMON
-    + (
-        "references/editing.md",
-        "scripts/documents.py",
-        "scripts/documents.py.lock",
-        "scripts/run.ps1",
-        "scripts/run.sh",
-    ),
-    "luke-runtime-doctor": COMMON,
-}
+NAME = "luke-document-reader"
+SOURCE = Path(__file__).resolve().parents[1] / "skills" / NAME
+FILES = (
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/editing.md",
+    "references/troubleshooting.md",
+    "scripts/documents.py",
+    "scripts/documents.py.lock",
+    "scripts/run.ps1",
+    "scripts/run.sh",
+)
 MARKER = ".luke-runtime.json"
 
 
@@ -39,42 +38,58 @@ def inventory(folder: Path):
     return files
 
 
-def needs_update(target: Path, desired):
+def managed_files(target: Path):
     if target.is_symlink() or target.is_junction():
         raise ValueError(f"Refusing to replace a link: {target}")
     if not target.exists():
-        return True
+        return None
     marker = target / MARKER
     if not marker.is_file() or marker.is_symlink():
         raise ValueError(f"Existing skill is not managed by this installer: {target}")
     actual = inventory(target)
     previous = json.loads(marker.read_text(encoding="utf-8"))
+    if not isinstance(previous, dict) or not all(isinstance(v, str) for v in previous.values()):
+        raise ValueError(f"Invalid installer record: {marker}")
     for name, digest in actual.items():
         if previous.get(name) != digest:
             raise ValueError(f"Keep or move your local changes before updating: {target / name}")
-    return actual != desired
+    return actual
+
+
+def retire_doctor(skills: Path, temp: Path):
+    """Only retire an intact copy installed by the previous setup script."""
+    legacy = skills / "luke-runtime-doctor"
+    try:
+        actual = managed_files(legacy)
+        if actual is None:
+            return
+        if (
+            set(actual) != {"SKILL.md", "agents/openai.yaml"}
+            or {p.name for p in legacy.iterdir()} != {MARKER, "SKILL.md", "agents"}
+            or {p.name for p in (legacy / "agents").iterdir()} != {"openai.yaml"}
+        ):
+            raise ValueError("unexpected contents")
+        legacy.rename(temp / legacy.name)
+    except (OSError, ValueError) as exc:
+        print(f"Kept previous skill for manual review: {legacy} ({exc})", file=sys.stderr)
+    else:
+        print(f"Removed previous skill: {legacy}")
 
 
 def install(config: Path, uv: Path):
     skills = config / "skills"
-    updates = {}
-    for name, filenames in SKILLS.items():
-        desired = {
-            file: sha256((SOURCE / name / file).read_bytes()).hexdigest() for file in filenames
-        }
-        if needs_update(skills / name, desired):
-            updates[name] = desired
-
+    target = skills / NAME
+    desired = {file: sha256((SOURCE / file).read_bytes()).hexdigest() for file in FILES}
+    update = managed_files(target) != desired
     skills.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".luke-", dir=skills) as temp, ExitStack() as undo:
-        for name, desired in updates.items():
-            target = skills / name
-            stage = Path(temp) / name
-            backup = Path(temp) / (name + ".previous")
+        if update:
+            stage = Path(temp) / NAME
+            backup = Path(temp) / "previous"
             stage.mkdir()
             for filename in desired:
                 (stage / filename).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(SOURCE / name / filename, stage / filename)
+                shutil.copyfile(SOURCE / filename, stage / filename)
             (stage / MARKER).write_text(json.dumps(desired, indent=2), encoding="utf-8")
             if target.exists():
                 target.rename(backup)
@@ -82,7 +97,7 @@ def install(config: Path, uv: Path):
             stage.rename(target)
             undo.callback(target.rename, stage)
 
-        script = skills / "luke-document-reader" / "scripts" / "documents.py"
+        script = target / "scripts" / "documents.py"
         subprocess.run(
             [
                 uv,
@@ -99,10 +114,10 @@ def install(config: Path, uv: Path):
             check=True,
         )
         undo.pop_all()
+        retire_doctor(skills, Path(temp))
 
-    for name in SKILLS:
-        print(f"{'Installed' if name in updates else 'Unchanged'}: {skills / name}")
-    print("Start a new OpenCode session and ask it to use luke-runtime-doctor.")
+    print(f"{'Installed' if update else 'Unchanged'}: {target}")
+    print(f"Start a new OpenCode session and ask {NAME} to check the document environment.")
 
 
 if __name__ == "__main__":

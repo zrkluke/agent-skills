@@ -1,4 +1,0 @@
-interface:
-  display_name: "文件環境檢查"
-  short_description: "檢查 Luke 文件執行環境，找出缺少的工具並驗證修復結果"
-  default_prompt: "請用 $luke-runtime-doctor 檢查這台電腦能否讀取四種文件格式。"

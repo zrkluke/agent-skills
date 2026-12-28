@@ -1,13 +1,15 @@
 """Run with the document skill's Python entry point. Never use real user settings."""
 
 import io
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from docx import Document
 from openpyxl import Workbook
@@ -19,6 +21,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "skills/luke-document-reader/scripts"))
 import documents
 import install
+import package
 
 
 class Sandbox(unittest.TestCase):
@@ -90,7 +93,7 @@ class TestInstall(Sandbox):
     def setUp(self):
         super().setUp()
         self.reader = self.root / "skills/luke-document-reader"
-        self.doctor = self.root / "skills/luke-runtime-doctor"
+        self.legacy = self.root / "skills/luke-runtime-doctor"
         self.config = self.root / "opencode.jsonc"
         self.config.write_bytes(b"{ /* user settings */ }")
         runner = patch.object(install.subprocess, "run")
@@ -98,8 +101,81 @@ class TestInstall(Sandbox):
         self.addCleanup(runner.stop)
 
     def update(self):
-        with redirect_stdout(io.StringIO()):
+        log = io.StringIO()
+        with redirect_stdout(log), redirect_stderr(log):
             install.install(self.root, Path("uv"))
+        return log.getvalue()
+
+    def previous_install(self):
+        for directory in (self.reader, self.legacy):
+            (directory / "agents").mkdir(parents=True)
+            (directory / "SKILL.md").write_bytes(b"previous instructions")
+            (directory / "agents/openai.yaml").write_bytes(b"previous metadata")
+            (directory / install.MARKER).write_text(
+                json.dumps(install.inventory(directory)), encoding="utf-8"
+            )
+
+    def test_install_one_skill_with_diagnostics(self):
+        output = self.update()
+        self.assertEqual(list(self.reader.parent.iterdir()), [self.reader])
+        self.assertTrue((self.reader / "references/troubleshooting.md").is_file())
+        self.assertNotIn(self.legacy.name, output)
+        self.assertEqual(
+            self.check.call_args.args[0][-2:], [self.reader / "scripts/documents.py", "doctor"]
+        )
+
+    def test_upgrade_removes_only_unchanged_legacy_skill(self):
+        self.previous_install()
+        self.update()
+        self.assertFalse(self.legacy.exists())
+        self.assertTrue((self.reader / "references/troubleshooting.md").is_file())
+        self.assertIn("Unchanged", self.update())
+
+    def test_upgrade_keeps_legacy_edits(self):
+        self.previous_install()
+        old = self.legacy / "SKILL.md"
+        old.write_bytes(b"custom instructions")
+        self.assertIn(str(self.legacy), self.update())
+        self.assertEqual(old.read_bytes(), b"custom instructions")
+        self.assertTrue((self.reader / "references/troubleshooting.md").is_file())
+
+    def test_upgrade_leaves_unmanaged_legacy_directory_alone(self):
+        self.legacy.mkdir(parents=True)
+        local = self.legacy / "SKILL.md"
+        local.write_bytes(b"manual installation")
+        self.assertIn(str(self.legacy), self.update())
+        self.assertEqual(local.read_bytes(), b"manual installation")
+
+    def test_upgrade_keeps_unexpected_legacy_content(self):
+        self.previous_install()
+        extra = self.legacy / "notes"
+        extra.mkdir()
+        self.assertIn(str(self.legacy), self.update())
+        self.assertTrue(extra.is_dir())
+
+    def test_upgrade_keeps_legacy_with_invalid_marker(self):
+        self.previous_install()
+        marker = self.legacy / install.MARKER
+        marker.write_bytes(b"[]")
+        self.assertIn(str(self.legacy), self.update())
+        self.assertEqual(marker.read_bytes(), b"[]")
+
+    def test_upgrade_rollback_keeps_both_old_skills(self):
+        self.previous_install()
+        previous = [install.inventory(path) for path in (self.reader, self.legacy)]
+        self.check.side_effect = subprocess.CalledProcessError(1, "uv")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.update()
+        self.assertEqual([install.inventory(path) for path in (self.reader, self.legacy)], previous)
+
+    def test_portable_zip_contains_only_the_reader(self):
+        output = self.root / "runtime.zip"
+        package.build(output)
+        with ZipFile(output) as archive:
+            files = [name for name in archive.namelist() if name.startswith("skills/")]
+            self.assertEqual({name.split("/")[1] for name in files}, {self.reader.name})
+            self.assertIn("skills/luke-document-reader/references/troubleshooting.md", files)
+            self.assertEqual(sum(name.endswith("/SKILL.md") for name in files), 1)
 
     def test_idempotence_and_missing_file_repair(self):
         self.update()
@@ -114,11 +190,11 @@ class TestInstall(Sandbox):
         self.assertEqual(self.check.call_count, 3)
 
     def test_collision_preflight(self):
-        self.doctor.mkdir(parents=True)
+        self.reader.mkdir(parents=True)
         with self.assertRaisesRegex(ValueError, "not managed"):
             self.update()
-        self.assertFalse(self.reader.exists())
-        self.assertTrue(self.doctor.exists())
+        self.assertEqual(list(self.reader.iterdir()), [])
+        self.check.assert_not_called()
 
     def test_keep_local_changes(self):
         self.update()
@@ -143,7 +219,7 @@ class TestInstall(Sandbox):
         with self.assertRaises(OSError):
             self.update()
         self.assertFalse(self.reader.exists())
-        self.assertFalse(self.doctor.exists())
+        self.assertFalse(self.legacy.exists())
 
 
 if __name__ == "__main__":

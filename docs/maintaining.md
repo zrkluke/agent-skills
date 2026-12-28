@@ -36,7 +36,7 @@ python scripts/validate_skills.py
 
 ## 維護 OpenCode 文件工具
 
-[安裝說明](../runtime/README.md)適用於整份 repo 和可攜 ZIP。安裝程式只複製 `runtime/install.py` 列出的檔案。若修改文件 skill 的附屬檔案，記得確認清單。其他 skills 不需要安裝這套環境。
+[安裝說明](../runtime/README.md)適用於整份 repo 和可攜 ZIP。安裝與打包程式共用 `runtime/install.py` 中的 `FILES` 清單，只收錄 `luke-document-reader`。新增或移動附屬檔案時，請同步更新清單。環境檢查與修復指引放在 [troubleshooting.md](../skills/luke-document-reader/references/troubleshooting.md)。
 
 在有 uv 的開發環境，從 repo 根目錄執行文件和安裝測試，再打包。測試只會使用暫存目錄。
 

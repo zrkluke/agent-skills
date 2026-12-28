@@ -1,6 +1,6 @@
 # Luke OpenCode Runtime
 
-在同一個帳號下安裝一次，就能在不同專案裡請 OpenCode 讀取、分析或編輯文件。Windows 和 WSL 各裝一次。第一次需要網路，安裝後可以把原始資料夾移走。
+安裝一次 `luke-document-reader`，就能在不同專案讀取、分析或編輯文件。這個 skill 也提供環境檢查和修復。Windows 和 WSL 各裝一次。第一次需要網路，安裝後可以把原始資料夾移走。
 
 ## 在新電腦上安裝
 
@@ -18,13 +18,21 @@ macOS、Linux 和 WSL 使用下列指令。若電腦上還沒有 uv，需有 `cu
 sh runtime/setup.sh
 ```
 
-安裝程式會用暫存檔測試四種格式。看到 `"ok": true` 和兩行 `Installed` 或 `Unchanged` 就完成了。若公司電腦限制執行腳本，請依組織允許的方式執行。
+安裝程式會用暫存檔測試四種格式。看到 `"ok": true`，且 `luke-document-reader` 的狀態是 `Installed` 或 `Unchanged` 就完成了。若公司電腦限制執行腳本，請依組織允許的方式執行。
+
+## 從舊版升級
+
+取得新版後，對同一個設定目錄重跑上方的安裝指令，再開啟新的 OpenCode 對話。原本交給 `luke-runtime-doctor` 的工作，現在直接交給 `luke-document-reader`。`doctor` 和 `repair` 指令都保留。
+
+- 新版通過文件檢查後，安裝程式才會移除由舊版安裝程式建立、內容完整且未修改的 `luke-runtime-doctor`。
+- 如果看到 `Kept previous skill for manual review`，舊目錄已保留。請依提示的路徑比對並備份需要的內容，再決定是否移除。新版文件工具可以獨立使用。
+- 如果你改過 `luke-document-reader` 或手動安裝過同名 skill，安裝程式會停止。先備份並移開衝突目錄，再重新安裝。若文件檢查失敗，安裝程式會復原本次替換的 skill。
 
 ## 確認可以跨專案使用
 
 在任意專案開啟新的 OpenCode 對話，先試這句。
 
-> 請用 luke-runtime-doctor 檢查這台電腦能不能讀取 Excel、Word、PDF 和 PowerPoint。
+> 請用 luke-document-reader 檢查這台電腦能不能讀取 Excel、Word、PDF 和 PowerPoint。
 
 接著切換到另一個專案，換成你手邊的檔名試試。
 
@@ -48,14 +56,13 @@ sh runtime/setup.sh
 ```text
 ~/.config/opencode/
 ├── skills/
-│   ├── luke-document-reader/
-│   └── luke-runtime-doctor/
+│   └── luke-document-reader/
 └── luke-runtime/bin/     只在需要下載 uv 時建立
 ```
 
 - 先找專用目錄或 PATH 裡的 uv。若都找不到，下載 uv 0.14.0 並核對 SHA-256。提供 Windows、macOS、Linux 的 x64 與 ARM64 版本。實際相容性也取決於作業系統與套件支援。
 - uv 會尋找或下載 Python 3.12，依 `documents.py.lock` 準備[獨立的腳本環境](https://docs.astral.sh/uv/guides/scripts/#declaring-script-dependencies)。不會修改 PATH、`opencode.json(c)`、既有的專案套件或其他 skills。
-- 這是複製安裝。要更新時，取得新版後再跑一次相同指令。遇到同名的手動安裝或自己改過的檔案會停止，先備份並比對差異。缺少的受管檔案會在重跑時補回。
+- 安裝程式會複製 skill，重跑時補回缺少的檔案。更新方式見[從舊版升級](#從舊版升級)。
 - 若使用自訂設定目錄，可用 `.\runtime\setup.ps1 -ConfigDir "D:\OpenCode"` 或 `sh runtime/setup.sh "/path/to/opencode"` 指定。這只改變安裝目的地，請選擇 OpenCode 實際載入的目錄。
 
 ## 排除問題與移除
@@ -71,4 +78,4 @@ sh "$HOME/.config/opencode/skills/luke-document-reader/scripts/run.sh" doctor
 
 快取被清除時，下一次執行可能需要重新下載。若已確認文件套件損壞，可將 `doctor` 換成 `repair`，連網重裝鎖定的套件並重測。若缺的是啟動腳本或 uv，請重新執行安裝程式。
 
-要移除時，只刪除上述兩個 skill 目錄和本次安裝建立的 `luke-runtime/bin`。保留自行安裝的 uv、其他專案可能共用的 Python 和 uv 快取。
+要移除時，只刪除 `skills/luke-document-reader` 目錄和本次安裝建立的 `luke-runtime/bin`。保留自行安裝的 uv、其他專案可能共用的 Python 和 uv 快取。

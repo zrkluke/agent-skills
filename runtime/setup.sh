@@ -2,6 +2,7 @@
 set -eu
 here=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
 config=${1:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}
+printf 'Setting up luke-document-reader in %s\n' "$config"
 bin=$config/luke-runtime/bin
 uv=$bin/uv
 

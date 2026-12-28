@@ -1,6 +1,6 @@
 # Luke Agent Skills
 
-整理可跨專案使用、支援 Codex 與 Claude Code 的 skills，也保存個人全域指令。
+整理可跨專案使用的 Codex 與 Claude Code skills，也提供 [OpenCode 文件工具](runtime/README.md)和個人全域指令。
 
 由 [Luke（zrkluke）](https://github.com/zrkluke) 維護 · [部落格](https://lukedevnotes.com/) · [原始專案與最新版本](https://github.com/zrkluke/agent-skills)。
 
@@ -14,10 +14,24 @@
 | [PR 說明撰寫](skills/luke-write-pr/) | `luke-write-pr` | 依 PR 淨變更撰寫清楚、易於審閱的 PR 草稿。 |
 | [從研究到實作](skills/luke-research-to-code/) | `luke-research-to-code` | 依 CRISPY 八階段流程，先研究現況、對齊設計與大綱，再分段實作。 |
 | [繁體中文寫作與潤稿](skills/luke-zh-tw-writing/) | `luke-zh-tw-writing` | 用台灣繁體中文寫文章、潤飾信件或翻譯介面文案，保留作者的口吻與原意。[改寫範例](skills/luke-zh-tw-writing/SKILL.md#不同場合的寫法) |
+| [文件讀取與編輯](skills/luke-document-reader/) | `luke-document-reader` | 讀取與分析 Excel、Word、PowerPoint 和 PDF，建立或編輯 Office 文件，也能檢查與修復文件環境。[OpenCode 安裝說明](runtime/README.md) |
 
 ## 安裝
 
-可透過 plugin 安裝全部 skills：
+### OpenCode 文件工具
+
+在 repo 根目錄執行一次，之後各專案都能用 `luke-document-reader`。Windows 和 WSL 請分別安裝。
+
+| 環境 | 安裝或升級 |
+| --- | --- |
+| Windows PowerShell | `.\runtime\setup.ps1` |
+| macOS、Linux、WSL | `sh runtime/setup.sh` |
+
+安裝完成後開啟新的 OpenCode 對話，試試「請用 luke-document-reader 檢查文件環境」。平常可以直接請它整理報表或擷取 PDF 文字。舊版升級和故障排除見[安裝說明](runtime/README.md)。
+
+### Codex 與 Claude Code
+
+透過 plugin 可安裝全部 skills。若要執行 `luke-document-reader` 隨附的腳本，請先安裝 [uv](https://docs.astral.sh/uv/getting-started/installation/)。
 
 Codex：
 
