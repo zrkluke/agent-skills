@@ -13,6 +13,7 @@
 | [OpenSpec TDD](skills/luke-openspec-use-tdd/) | `luke-openspec-use-tdd` | 以獨立規劃 commit 與可觀察的 Red-Green-Refactor 證據實作 OpenSpec change。 |
 | [PR 說明撰寫](skills/luke-write-pr/) | `luke-write-pr` | 依 PR 淨變更撰寫清楚、易於審閱的 PR 草稿。 |
 | [從研究到實作](skills/luke-research-to-code/) | `luke-research-to-code` | 依 CRISPY 八階段流程，先研究現況、對齊設計與大綱，再分段實作。 |
+| [繁體中文寫作與潤稿](skills/luke-zh-tw-writing/) | `luke-zh-tw-writing` | 用台灣繁體中文寫文章、潤飾信件或翻譯介面文案，保留作者的口吻與原意。[改寫範例](skills/luke-zh-tw-writing/SKILL.md#不同場合的寫法) |
 
 ## 安裝
 

@@ -1,0 +1,7 @@
+interface:
+  display_name: "繁體中文寫作與潤稿"
+  short_description: "依讀者和場合調整語氣，用自然的台灣繁體中文寫清楚原意"
+  default_prompt: "請用 $luke-zh-tw-writing 幫我潤飾這段文字，保留原意和我的語氣。"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,7 +1,7 @@
 {
   "name": "luke-agent-skills",
   "version": "0.1.0",
-  "description": "開發流程 skills：研究與規劃、分段實作、嚴格程式碼審查、OpenSpec TDD、提交審閱與 PR 說明撰寫。",
+  "description": "涵蓋研究與規劃、分段實作、嚴格程式碼審查、OpenSpec TDD、Git 提交審閱與 PR 說明撰寫，也支援台灣繁體中文寫作與潤稿。",
   "author": {
     "name": "Luke",
     "url": "https://github.com/zrkluke"
@@ -13,6 +13,8 @@
     "code-review",
     "openspec",
     "tdd",
-    "pull-request"
+    "pull-request",
+    "zh-tw",
+    "writing"
   ]
 }
