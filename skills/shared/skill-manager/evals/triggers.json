@@ -1,0 +1,15 @@
+[
+  {"query": "新增一個 Kit 專屬 Skill，每次檢查合成清單是否缺項。", "should_trigger": true},
+  {"query": "確認共用 Skill 和 Kit 專屬 Skill 有沒有名稱衝突。", "should_trigger": true},
+  {"query": "請用現有的共用清單檢查工具核對這兩份資料。", "should_trigger": false},
+  {"query": "幫我把反覆跑的合成檔案檢查流程做成專案 Skill。", "should_trigger": true},
+  {"query": "Review file-check 這個 Skill，有沒有可能誤刪資料？", "should_trigger": true},
+  {"query": "修正 report-check 的 SKILL.md，保留評分規則。", "should_trigger": true},
+  {"query": "比較兩版 release-check 指引，哪版比較容易讓模型漏掉驗收？", "should_trigger": true},
+  {"query": "檢查所有專案 Skill 的 frontmatter 和引用路徑。", "should_trigger": true},
+  {"query": "用 file-check 幫我檢查這個合成範例。", "should_trigger": false},
+  {"query": "用 report-check 比較兩份合成報告。", "should_trigger": false},
+  {"query": "Review 這個 PR 裡的撤權邏輯，列出可能的漏洞。", "should_trigger": false},
+  {"query": "實作下一個里程碑，依既有 Skill 驗收。", "should_trigger": false},
+  {"query": "OpenCode V2 怎麼設定 Skill 的使用權限？", "should_trigger": false}
+]
